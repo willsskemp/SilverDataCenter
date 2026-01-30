@@ -71,7 +71,8 @@ playwright-*
 worktrees/
 
 # Claude State (AI 神经中枢，本地状态管理)
-.claudestate/
+.claudestate/PROJECT_STATE.md  # 本地状态文件，不提交
+# .claudestate/blueprint/ # 数字资产，需要提交
 
 # OS
 Thumbs.db
