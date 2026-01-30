@@ -67,5 +67,8 @@ playwright-*
 .cache/
 *.cache
 
+# Git Worktrees
+worktrees/
+
 # OS
 Thumbs.db
