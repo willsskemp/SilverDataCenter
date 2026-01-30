@@ -70,5 +70,8 @@ playwright-*
 # Git Worktrees
 worktrees/
 
+# Claude State (AI 神经中枢，本地状态管理)
+.claudestate/
+
 # OS
 Thumbs.db
