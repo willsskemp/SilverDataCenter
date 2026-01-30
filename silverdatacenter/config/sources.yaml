@@ -1,0 +1,252 @@
+# SilverDataCenter - 数据源配置
+# 定义各数据源的采集规则和参数
+
+sources:
+  # ====================
+  # 官方数据源
+  # ====================
+  official:
+    - name: "人社部官网"
+      id: "mohrss"
+      url: "https://www.mohrss.gov.cn/"
+      category: "policy"
+      enabled: true
+      keywords:
+        - "养老金"
+        - "延迟退休"
+        - "上调"
+        - "社保"
+        - "医保"
+      region: "national"
+      priority: 1
+      collector_class: "silverdatacenter.collectors.official.mohrss.MOHRSSCollector"
+      config:
+        max_pages: 10
+        request_delay: 2
+        user_agent: "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36"
+
+    - name: "民政部官网"
+      id: "mca"
+      url: "https://www.mca.gov.cn/"
+      category: "policy"
+      enabled: false  # 暂时禁用，后续启用
+      keywords:
+        - "养老服务"
+        - "养老机构"
+        - "老年补贴"
+      region: "national"
+      priority: 2
+      collector_class: "silverdatacenter.collectors.official.mca.MCACollector"
+
+  # ====================
+  # 健康类数据源
+  # ====================
+  health:
+    - name: "丁香医生"
+      id: "dxy"
+      url: "https://www.dxy.com/"
+      category: "health"
+      enabled: false  # 暂时禁用
+      keywords:
+        - "老年健康"
+        - "慢性病"
+        - "饮食建议"
+      region: "national"
+      priority: 10
+      collector_class: "silverdatacenter.collectors.health.dxy.DxyCollector"
+
+    - name: "果壳病人"
+      id: "guokr"
+      url: "https://www.guokr.com/"
+      category: "health"
+      enabled: false
+      keywords:
+        - "辟谣"
+        - "健康科普"
+      region: "national"
+      priority: 11
+      collector_class: "silverdatacenter.collectors.health.guokr.GuokrCollector"
+
+  # ====================
+  # 理财类数据源
+  # ====================
+  finance:
+    - name: "中国理财网"
+      id: "chinalc"
+      url: "https://www.chinalc.com/"
+      category: "finance"
+      enabled: true
+      keywords:
+        - "理财产品"
+        - "利率"
+        - "收益"
+        - "老年人理财"
+      region: "national"
+      priority: 20
+      collector_class: "silverdatacenter.collectors.finance.chinalc.ChinaLCCollector"
+      config:
+        max_products: 20
+        risk_level_max: 3  # 只采集低风险产品
+
+    - name: "工商银行"
+      id: "icbc"
+      url: "https://www.icbc.com.cn/"
+      category: "finance"
+      enabled: false
+      keywords:
+        - "理财"
+        - "存款"
+        - "大额存单"
+      region: "national"
+      priority: 21
+      collector_class: "silverdatacenter.collectors.finance.icbc.ICBCCollector"
+
+  # ====================
+  # 社交媒体数据源
+  # ====================
+  social:
+    - name: "抖音热榜"
+      id: "douyin_hot"
+      url: "https://www.douyin.com/"
+      category: "social"
+      enabled: false
+      keywords:
+        - "养老"
+        - "社保"
+        - "理财"
+      region: "national"
+      priority: 30
+      collector_class: "silverdatacenter.collectors.social.douyin_hot.DouyinHotCollector"
+      config:
+        api_required: true
+        api_key: "${DOUYIN_API_KEY}"
+
+    - name: "微博热搜"
+      id: "weibo"
+      url: "https://weibo.com/"
+      category: "social"
+      enabled: false
+      keywords:
+        - "养老金"
+        - "延迟退休"
+      region: "national"
+      priority: 31
+      collector_class: "silverdatacenter.collectors.social.weibo.WeiboCollector"
+
+# ====================
+# 采集规则
+# ====================
+collection_rules:
+  # 数据去重配置
+  deduplication:
+    enabled: true
+    method: "fingerprint"
+    similarity_threshold: 0.9
+
+  # 数据质量评分规则
+  quality_scoring:
+    enabled: true
+    factors:
+      - name: "content_length"
+        weight: 0.2
+        min_length: 100
+      - name: "source_authority"
+        weight: 0.4
+        official_bonus: 0.5
+      - name: "freshness"
+        weight: 0.3
+        max_age_days: 30
+      - name: "completeness"
+        weight: 0.1
+
+  # 存储策略
+  storage:
+    vector_enabled: true  # 是否生成向量
+    citation_enabled: true  # 是否记录溯源
+
+# ====================
+# 业务边界配置
+# ====================
+business_boundary:
+  forbidden_keywords:
+    - "处方"
+    - "诊断"
+    - "用药"
+    - "治疗"
+    - "开药"
+
+  allowed_official_domains:
+    - "mohrss.gov.cn"
+    - "mca.gov.cn"
+    - "nhsa.gov.cn"  # 国家医保局
+    - "gov.cn"
+
+  max_content_length: 10000
+  require_citation: true
+
+# ====================
+# AI 处理配置
+# ====================
+ai_processing:
+  # 智谱 GLM-4 配置
+  llm:
+    provider: "zhipuai"
+    model: "glm-4"
+    temperature: 0.7
+    max_tokens: 2000
+
+  # Self-Critic 配置
+  self_critic:
+    enabled: true
+    max_iterations: 2
+    critique_prompt: "请以20年经验、说话慢条斯理、极具耐心且懂技术的社区医生/理财经理的视角，评估以下内容是否符合中老年群体的理解需求："
+
+  # Agent Skills 配置
+  skills:
+    text_summarizer:
+      enabled: true
+      max_length: 200
+
+    impact_analyzer:
+      enabled: true
+      target_audience: "中老年群体"
+
+    action_extractor:
+      enabled: true
+      max_actions: 3
+
+    finance_comparator:
+      enabled: true
+      compare_fields:
+        - "收益率"
+        - "风险等级"
+        - "起购金额"
+        - "期限"
+
+# ====================
+# 内容生成配置
+# ====================
+content_generation:
+  # 简报生成
+  brief:
+    max_policies: 5
+    max_hot_topics: 3
+    include_rumor_buster: true
+
+  # 图片生成
+  image:
+    width: 1080
+    height: 1920
+    quality: 95
+    format: "PNG"
+    colors:
+      background: "#FFFFFF"
+      text_primary: "#000000"
+      text_secondary: "#333333"
+      accent_red: "#E53935"
+      accent_green: "#43A047"
+      border: "#000000"
+    fonts:
+      title: "SimHei"
+      subtitle: "SimHei"
+      body: "SimKai"

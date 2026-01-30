@@ -1,0 +1,49 @@
+# Temporal Development Configuration
+
+# Namespace configuration
+frontend:
+  metrics:
+    # Frontend metrics settings
+    prometheus:
+      # Prometheus metrics settings
+      listenAddress: "0.0.0.0:9090"
+  cors:
+    # CORS configuration for frontend API
+    enable: true
+    # Allowed origins for CORS
+    allowedOrigins:
+      - "http://localhost:8088"
+      - "http://localhost:8000"
+    # Allowed headers for CORS
+    allowedHeaders:
+      - "Content-Type"
+      - "Temporal-Namespace"
+
+# Worker configuration for development
+worker:
+  # Maximum number of concurrent activities
+  maxConcurrentActivityTaskPolls: 10
+  # Maximum number of concurrent workflow tasks
+  maxConcurrentWorkflowTaskPolls: 10
+  # Maximum number of concurrent workflow executions
+  maxConcurrentWorkflowTaskExecutions: 10
+  # Maximum number of concurrent activity executions
+  maxConcurrentActivityTaskExecutions: 10
+  # Maximum number of activities per second
+  maxActivitiesPerSecond: 0
+  # Maximum number of workflows per second
+  maxWorkflowTasksPerSecond: 0
+  # Non-deterministic workflow error handling
+  nondeterministicWorkflowPolicy: "fail"
+  # Activity heartbeat timeout
+  defaultHeartbeatThrottleInterval: "30s"
+  # Max activity execution time
+  maxActivityExecutionTime: "10m"
+  # Default sticky queue schedule to close timeout
+  defaultStickyQueueScheduleToCloseTimeout: "10s"
+  # Worker stop timeout
+  workerStopTimeout: "0s"
+  # Enable session worker
+  enableSessionWorker: false
+  # Session timeout
+  sessionTimeout: "60s"
